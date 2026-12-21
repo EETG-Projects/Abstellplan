@@ -232,8 +232,11 @@ try {
 <select id="occupancy"><option value="all">Alle Gleise</option><option value="busy">Belegte Gleise</option><option value="free">Freie Gleise</option></select>
 </label>
 </div>
-<p>Die Belegung wird in diesem Browser gespeichert.</p>
-<p id="storage-message" role="status"></p>
+<p>Gemeinsamer Abstellplan für alle angemeldeten Teammitglieder.</p>
+<p id="storage-message" role="status">Gemeinsamer Plan wird geladen …</p>
+<button id="sync-retry" type="button" hidden>Erneut versuchen</button>
+<button id="sync-reload" type="button" hidden>Serverstand laden</button>
+<button id="sync-export" type="button" hidden>Eigenen Stand exportieren</button>
 <p id="summary" role="status"></p>
 <section id="track-list" aria-label="Gleisbelegung"></section>
 <section id="zone-section" hidden><h2>Zonen</h2><ul id="zone-list"></ul></section>
@@ -263,6 +266,16 @@ try {
     <div class="dialog-actions">
       <button id="close-parking" type="button">Schließen</button>
       <button type="submit">Zug abstellen</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="note-dialog" aria-labelledby="note-title">
+  <form id="note-form">
+    <h2 id="note-title"></h2>
+    <label>Notiz<textarea id="note-text" rows="5" maxlength="500"></textarea></label>
+    <div class="dialog-actions">
+      <button id="note-cancel" type="button">Abbrechen</button>
+      <button type="submit">Notiz speichern</button>
     </div>
   </form>
 </dialog>
@@ -487,16 +500,9 @@ document.querySelector('#consist-builder').addEventListener('keydown',event=>{
   }
 });
 
-function saveParking(track, vehicles) {
-  track.vehicles = vehicles;
-  try {
-    persistCustom();
-    storageMessage.textContent = '';
-    return true;
-  } catch {
-    storageMessage.textContent = 'Belegung gilt nur bis zum nächsten Neuladen.';
-    return false;
-  }
+function saveParking(track,vehicles) {
+  track.vehicles=vehicles;
+  saveLayout();
 }
 
 function refreshParking() {
@@ -511,11 +517,10 @@ function refreshParking() {
     remove.setAttribute('aria-label', train.number + ' von Gleis ' + selectedTrack.id + ' herunternehmen');
     remove.addEventListener('click', () => {
       const remaining = selectedTrack.vehicles.filter((_, position) => position !== index);
-      const saved = saveParking(selectedTrack, remaining);
+      saveParking(selectedTrack, remaining);
       refreshParking();
       update();
-      parkingMessage.textContent = train.number + ' wurde vom Gleis genommen.' +
-        (saved ? '' : ' Änderung konnte nur vorübergehend gespeichert werden.');
+      parkingMessage.textContent = train.number + ' wurde vom Gleis genommen.';
       trainNumber.focus();
     });
     const info = element('span', label);
@@ -554,19 +559,17 @@ parkingForm.addEventListener('submit', event => {
     return;
   }
   const train = { number, lengthM, status: 'Abgestellt', note: '', parts };
-  const saved = saveParking(selectedTrack, [...selectedTrack.vehicles, train]);
+  saveParking(selectedTrack, [...selectedTrack.vehicles, train]);
   parkingForm.reset();
   parts = [];
   refreshConsist();
   refreshParking();
   update();
-  parkingMessage.textContent = number + ' steht auf Gleis ' + selectedTrack.id + '.' +
-    (saved ? '' : ' Belegung konnte nur vorübergehend gespeichert werden.');
+  parkingMessage.textContent = number + ' steht auf Gleis ' + selectedTrack.id + '.';
   trainNumber.focus();
 });
 
 document.querySelector('#close-parking').addEventListener('click', () => parkingDialog.close());
-const layoutKey = 'nuernberg-hgbf-eigener-gleisplan-v1';
 const tools = document.querySelector('#editor-tools');
 const mode = document.querySelector('#mode');
 const noteDialog = document.querySelector('#note-dialog');
@@ -653,25 +656,99 @@ function readLayout(raw) {
   return {tracks:loadedTracks,zones:loadedZones.map(zone=>({...zone,note:typeof zone.note==='string'?zone.note.slice(0,500):''}))};
 }
 
-function persistCustom() {
-  localStorage.setItem(layoutKey, JSON.stringify({version:1,tracks,zones}));
+const syncRetry = document.querySelector('#sync-retry');
+const syncReload = document.querySelector('#sync-reload');
+const syncExport = document.querySelector('#sync-export');
+const editorControls = document.querySelector('.editor-controls');
+let revision = null;
+let dirty = false;
+let syncing = false;
+let loading = false;
+let conflict = false;
+
+editorControls.inert = true;
+
+function reportSync(text,{retry=false,reload=false,download=false}={}) {
+  storageMessage.textContent = text;
+  syncRetry.hidden = !retry;
+  syncReload.hidden = !reload;
+  syncExport.hidden = !download;
 }
 
-function saveLayout() {
+async function loadShared(force=false) {
+  if (loading || syncing || (!force && (dirty || conflict || editing || parkingDialog.open || noteDialog.open))) return;
+  loading = true;
   try {
-    persistCustom();
-    storageMessage.textContent = '';
+    const response = await fetch('/api/plan',{cache:'no-store'});
+    if (response.status===401) {
+      reportSync('Die Anmeldung ist abgelaufen. Melde dich erneut an.',{reload:true,download:dirty});
+      return;
+    }
+    if (!response.ok) throw Error('Laden');
+    const remote = await response.json();
+    if (!force && (dirty || syncing || editing || parkingDialog.open || noteDialog.open)) return;
+    if (force || revision!==remote.revision) {
+      ({tracks,zones}=readLayout(JSON.stringify(remote.document)));
+      revision=remote.revision;
+      dirty=false;
+      conflict=false;
+      editorControls.inert=false;
+      clearDraft();
+      updateDrawing();
+    }
+    reportSync('Gemeinsamer Stand geladen.');
   } catch {
-    storageMessage.textContent = 'Der eigene Plan konnte nur vorübergehend gespeichert werden. Exportiere ihn als Datei.';
+    reportSync('Der gemeinsame Plan ist gerade nicht erreichbar.',{retry:true,download:dirty});
+  } finally {
+    loading=false;
   }
 }
 
-try {
-  const raw = localStorage.getItem(layoutKey);
-  if (raw) ({tracks,zones} = readLayout(raw));
-} catch {
-  storageMessage.textContent = 'Der gespeicherte eigene Gleisplan konnte nicht geladen werden.';
+function saveLayout() {
+  dirty=true;
+  if (conflict) return;
+  void syncPlan();
 }
+
+async function syncPlan() {
+  if (syncing || conflict || revision===null) return;
+  syncing=true;
+  try {
+    while (dirty) {
+      const body=JSON.stringify({revision,document:{version:1,tracks,zones}});
+      dirty=false;
+      reportSync('Wird gespeichert …');
+      const response=await fetch('/api/plan',{
+        method:'PUT',headers:{'Content-Type':'application/json'},body
+      });
+      if (response.status===409) {
+        dirty=true;
+        conflict=true;
+        reportSync('Der Serverstand wurde zwischenzeitlich geändert. Exportiere bei Bedarf deinen Stand und lade dann den gemeinsamen Plan.',{reload:true,download:true});
+        return;
+      }
+      if (response.status===401) {
+        dirty=true;
+        reportSync('Die Anmeldung ist abgelaufen. Exportiere bei Bedarf deinen Stand und melde dich erneut an.',{reload:true,download:true});
+        return;
+      }
+      if (!response.ok) throw Error('Speichern');
+      revision=(await response.json()).revision;
+    }
+    reportSync('Im Teamplan gespeichert.');
+  } catch {
+    dirty=true;
+    reportSync('Änderungen sind noch nicht auf dem Server gespeichert.',{retry:true,download:true});
+  } finally {
+    syncing=false;
+  }
+}
+
+syncRetry.addEventListener('click',()=>{if(dirty) void syncPlan(); else void loadShared(true);});
+syncReload.addEventListener('click',()=>{
+  if (dirty && !confirm('Ungespeicherte Änderungen verwerfen?')) return;
+  window.location.reload();
+});
 
 function drawPath(points, className) {
   return svgNode('polyline',{points:points.map(point=>point.join(',')).join(' '),class:className});
@@ -851,10 +928,10 @@ trackForm.addEventListener('submit',event=>{
     usableLengthM:Number.isFinite(length)?length:null,vehicles:[]});
   clearDraft();
   saveLayout();
-  editorMessage.textContent = 'Gleis '+id+' wurde gespeichert. Klicke es an, um einen Zug abzustellen.';
+  editorMessage.textContent = 'Gleis '+id+' wurde eingezeichnet. Klicke es an, um einen Zug abzustellen.';
   updateDrawing();
 });
-document.querySelector('#export-layout').addEventListener('click',()=>{
+function exportLayout(){
   const blob = new Blob([JSON.stringify({version:1,tracks,zones},null,2)],{type:'application/json'});
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
@@ -862,7 +939,9 @@ document.querySelector('#export-layout').addEventListener('click',()=>{
   link.download = 'abstellplan-layout.json';
   link.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
-});
+}
+document.querySelector('#export-layout').addEventListener('click',exportLayout);
+document.querySelector('#sync-export').addEventListener('click',exportLayout);
 document.querySelector('#import-layout').addEventListener('change',async event=>{
   const input = event.currentTarget;
   const file = input.files[0];
@@ -910,17 +989,10 @@ applyZoom();
 query.addEventListener('input', update);
 occupancy.addEventListener('change', update);
 update();
+loadShared(true);
+setInterval(()=>loadShared(),5000);
 </script>
-<dialog id="note-dialog" aria-labelledby="note-title">
-  <form id="note-form">
-    <h2 id="note-title"></h2>
-    <label>Notiz<textarea id="note-text" rows="5" maxlength="500"></textarea></label>
-    <div class="dialog-actions">
-      <button id="note-cancel" type="button">Abbrechen</button>
-      <button type="submit">Notiz speichern</button>
-    </div>
-  </form>
-</dialog>
+
 <script>
 {
   const themeToggle = document.querySelector('#theme-toggle');

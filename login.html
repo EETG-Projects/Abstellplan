@@ -50,7 +50,7 @@ try {
 <button type="button" class="theme-toggle" id="theme-toggle">Hellmodus</button>
 <h1>Abstellplan</h1>
 <form action="/login" method="post">
-<label>E-Mail<input type="email" name="email" autocomplete="username" maxlength="254" required></label>
+<label>Benutzername<input type="text" name="username" autocomplete="username" minlength="3" maxlength="32" required></label>
 <label>Passwort<input type="password" name="password" autocomplete="current-password" maxlength="512" required></label>
 <p role="alert"><!-- LOGIN_MESSAGE --></p>
 <button type="submit">Anmelden</button>

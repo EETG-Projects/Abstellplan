@@ -1,1 +1,1 @@
-{"name":"abstellplan-login","version":"1.0.0","private":true,"type":"module","engines":{"node":">=22"},"scripts":{"start":"node server.mjs"}}
+{"name":"abstellplan-login","version":"3.0.0","private":true,"type":"module","engines":{"node":">=24"},"scripts":{"start":"node --env-file-if-exists=.env server.mjs"}}
