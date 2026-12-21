@@ -48,6 +48,19 @@ main{width:min(100%,36rem)}
 #accounts h2{font-size:1.15rem;margin:0 0 .45rem}
 #account-table{width:100%;border-collapse:collapse}
 #account-table th,#account-table td{padding:.5rem;text-align:left;border-bottom:1px solid #5b7182;overflow-wrap:anywhere}
+
+main{width:min(100%,48rem)}
+#account-form h2{font-size:1.15rem;margin:0}
+#account-table{table-layout:auto}
+#account-table th,#account-table td{padding:.45rem}
+.row-actions{display:flex;flex-wrap:wrap;gap:.45rem}
+.row-actions button{min-height:44px;padding:.45rem .6rem}
+#edit-dialog{width:min(100% - 2rem,30rem);padding:1.25rem;border:1px solid #5b7182;border-radius:.75rem;background:#172430;color:#f0f5f8}
+#edit-dialog::backdrop{background:#0009}
+#edit-dialog select{font:inherit;padding:.6rem;border-radius:.45rem}
+.activate{display:flex;align-items:center}
+.activate input{width:auto;min-height:auto}
+:root[data-theme=light] #edit-dialog{background:var(--panel);color:var(--text);border-color:var(--line)}
 </style>
 <script>
 try {
@@ -62,15 +75,27 @@ try {
 <main>
 <button type="button" class="theme-toggle" id="theme-toggle">Hellmodus</button>
 <a href="./abstellplan.html">Zum Abstellplan</a>
-<h1>Konto anlegen</h1>
+<h1>Konten verwalten</h1>
 <form id="account-form" method="post" hidden>
+<h2>Konto anlegen</h2>
 <label>Benutzername<input type="text" name="username" autocomplete="off" minlength="2" maxlength="32" required></label>
 <label>Passwort<span class="password-field"><input type="password" name="password" autocomplete="new-password" minlength="12" maxlength="512" required><button type="button" class="password-toggle" data-password-toggle aria-label="Passwort anzeigen" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/><path class="eye-slash" d="M4 4l16 16" hidden/></svg></button></span></label>
 <button type="submit">Konto erstellen</button>
 </form>
-<section id="accounts" hidden><h2>Vorhandene Konten</h2><p id="accounts-status" role="status"></p><table id="account-table" hidden><thead><tr><th scope="col">Benutzername</th><th scope="col">Rolle</th></tr></thead><tbody></tbody></table></section>
+<section id="accounts" hidden><h2>Vorhandene Konten</h2><p id="accounts-status" role="status"></p><table id="account-table" hidden><thead><tr><th scope="col">Benutzername</th><th scope="col">Rolle</th><th scope="col">Status</th><th scope="col">Aktionen</th></tr></thead><tbody></tbody></table></section>
 <p id="admin-message" role="status">Zugriff wird geprüft …</p>
 </main>
+<dialog id="edit-dialog" aria-labelledby="edit-title">
+  <h2 id="edit-title">Konto bearbeiten</h2>
+  <form id="edit-form" method="post">
+    <label>Benutzername<input id="edit-name" type="text" minlength="2" maxlength="32" required></label>
+    <label>Neues Passwort<span class="password-field"><input id="edit-password" type="password" minlength="12" maxlength="512" autocomplete="new-password" placeholder="Leer lassen, um es zu behalten"><button type="button" class="password-toggle" data-password-toggle aria-label="Passwort anzeigen" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/><path class="eye-slash" d="M4 4l16 16" hidden/></svg></button></span></label>
+    <label>Rolle<select id="edit-role"><option value="member">Mitglied</option><option value="admin">Admin</option></select></label>
+    <label class="activate"><input id="edit-enabled" type="checkbox"> Konto aktiv</label>
+    <p id="edit-message" role="status"></p>
+    <div class="row-actions"><button type="submit">Speichern</button><button type="button" id="cancel-edit">Abbrechen</button></div>
+  </form>
+</dialog>
 <script>
 {
   const themeToggle = document.querySelector('#theme-toggle');
@@ -94,6 +119,83 @@ const accounts=document.querySelector('#accounts');
 const accountsStatus=document.querySelector('#accounts-status');
 const table=document.querySelector('#account-table');
 const rows=table.querySelector('tbody');
+const editDialog=document.querySelector('#edit-dialog');
+const editForm=document.querySelector('#edit-form');
+const editName=document.querySelector('#edit-name');
+const editPassword=document.querySelector('#edit-password');
+const editRole=document.querySelector('#edit-role');
+const editEnabled=document.querySelector('#edit-enabled');
+const editMessage=document.querySelector('#edit-message');
+let selectedAccount;
+
+function openEdit(account) {
+  selectedAccount=account;
+  editForm.reset();
+  editName.value=account.username;
+  editRole.value=account.isAdmin?'admin':'member';
+  editEnabled.checked=account.enabled;
+  editRole.disabled=account.isSelf;
+  editEnabled.disabled=account.isSelf;
+  editMessage.textContent='';
+  editDialog.showModal();
+  editName.focus();
+}
+
+async function changeAccount(path,payload) {
+  const response=await teamApi.post(path,payload);
+  if (response.status===401) {
+    teamApi.clearSession();
+    location.replace('./index.html');
+    throw Error('Bitte neu anmelden.');
+  }
+  const result=await response.json();
+  if (!response.ok) throw Error(result.message || 'Die Änderung konnte nicht gespeichert werden.');
+  return result;
+}
+
+document.querySelector('#cancel-edit').addEventListener('click',()=>editDialog.close());
+editForm.addEventListener('submit',async event=>{
+  event.preventDefault();
+  const button=editForm.querySelector('button[type="submit"]');
+  button.disabled=true;
+  editMessage.textContent='';
+  try {
+    const result=await changeAccount('/admin/edit',{
+      id:selectedAccount.id,username:editName.value,password:editPassword.value,
+      isAdmin:editRole.value==='admin',enabled:editEnabled.checked
+    });
+    if (result.reauth) {
+      teamApi.clearSession();
+      location.replace('./index.html');
+      return;
+    }
+    editForm.reset();
+    editDialog.close();
+    message.textContent='Konto aktualisiert.';
+    await loadAccounts();
+  } catch(error) {
+    editMessage.textContent=error.message;
+  } finally {button.disabled=false;}
+});
+
+function action(label,callback) {
+  const button=document.createElement('button');
+  button.type='button';
+  button.textContent=label;
+  button.addEventListener('click',callback);
+  return button;
+}
+
+async function deleteAccount(account,button) {
+  if (!confirm('Konto „'+account.username+'“ endgültig löschen?')) return;
+  button.disabled=true;
+  try {
+    await changeAccount('/admin/remove',{id:account.id});
+    message.textContent='Konto gelöscht.';
+    await loadAccounts();
+  } catch(error) {message.textContent=error.message;}
+  finally {button.disabled=false;}
+}
 
 async function loadAccounts(){
   accountsStatus.textContent='Konten werden geladen …';
@@ -112,7 +214,15 @@ async function loadAccounts(){
       const role=document.createElement('td');
       name.textContent=account.username;
       role.textContent=account.isAdmin?'Admin':'Mitglied';
-      row.append(name,role);
+      const status=document.createElement('td');
+      status.textContent=account.enabled?'Aktiv':'Gesperrt';
+      const controls=document.createElement('td');
+      const actions=document.createElement('div');
+      actions.className='row-actions';
+      actions.append(action('Bearbeiten',()=>openEdit(account)));
+      if (!account.isSelf) actions.append(action('Löschen',event=>deleteAccount(account,event.currentTarget)));
+      controls.append(actions);
+      row.append(name,role,status,controls);
       return row;
     }));
     table.hidden=!data.accounts.length;
