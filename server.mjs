@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { authenticate, createSession, normalizeUsername, revokeSession, sessionAccount, getPlan, setPlan } from './accounts.mjs';
+import { authenticate, createSession, normalizeUsername, revokeSession, sessionAccount, getPlan, setPlan, saveAccount } from './accounts.mjs';
 import { readLayout } from './plan-format.mjs';
 
 const port = Number(process.env.PORT ?? 3000);
@@ -11,6 +11,18 @@ if (!local && !secure) throw new Error('APP_ORIGIN muss die öffentliche HTTPS-A
 const cookieName = secure ? '__Host-abstellplan_session' : 'abstellplan_session';
 const plan = await readFile(new URL('./private/abstellplan.html', import.meta.url), 'utf8');
 const loginPage = await readFile(new URL('./login.html', import.meta.url), 'utf8');
+const adminPage = await readFile(new URL('./admin.html', import.meta.url), 'utf8');
+const bootstrapName = process.env.BOOTSTRAP_ADMIN_USERNAME;
+const bootstrapPassword = process.env.BOOTSTRAP_ADMIN_PASSWORD;
+if (bootstrapName || bootstrapPassword) {
+  const name = normalizeUsername(bootstrapName);
+  if (!name || !bootstrapPassword || bootstrapPassword.length < 12 || bootstrapPassword.length > 512) {
+    throw Error('Admin-Ersteinrichtung: Benutzername und Passwort prüfen.');
+  }
+  const created = await saveAccount('bootstrap',name,bootstrapPassword);
+  console.log(created ? 'Erstes Admin-Konto eingerichtet. Bootstrap-Variablen jetzt entfernen.'
+    : 'Admin-Ersteinrichtung war bereits abgeschlossen.');
+}
 const allowedErrors = {
   credentials: 'Anmeldung fehlgeschlagen. Prüfe Benutzername und Passwort.',
   unavailable: 'Die Anmeldung ist vorübergehend nicht erreichbar.',
@@ -139,6 +151,67 @@ async function handlePlan(req,res) {
   json(res,updated ? 200 : 409,updated ?? {error:'conflict'});
 }
 
+const adminMessages = {
+  created:'Konto erstellt.',
+  invalid:'Benutzername oder Passwort ist ungültig.',
+  exists:'Der Benutzername ist bereits vergeben.'
+};
+
+async function handleAdmin(req,res,searchParams) {
+  const token = sessionToken(req);
+  const account = token && await sessionAccount(token);
+  if (!account) {
+    redirect(res,'/login');
+    return;
+  }
+  if (account.is_admin !== true) {
+    reply(res,403,'Nur für Administratoren.');
+    return;
+  }
+  if (req.method === 'GET') {
+    const status = searchParams.get('result');
+    const message = Object.hasOwn(adminMessages,status) ? adminMessages[status] : '';
+    reply(res,200,adminPage.replace('<!-- ADMIN_MESSAGE -->',message),{'Content-Type':'text/html; charset=utf-8'});
+    return;
+  }
+  if (req.method !== 'POST' || req.headers.origin !== site.origin) {
+    reply(res,403,'Anfrage abgelehnt.');
+    return;
+  }
+  if (req.headers['content-type']?.split(';')[0] !== 'application/x-www-form-urlencoded') {
+    reply(res,415,'Ungültiges Formular.');
+    return;
+  }
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > 8192) {
+      reply(res,413,'Formular zu groß.');
+      return;
+    }
+    chunks.push(chunk);
+  }
+  const fields = new URLSearchParams(Buffer.concat(chunks).toString('utf8'));
+  const name = normalizeUsername(fields.get('username'));
+  const password = fields.get('password');
+  if (!name || !password || password.length < 12 || password.length > 512) {
+    redirect(res,'/admin?result=invalid');
+    return;
+  }
+  if (pendingChecks >= 4) {
+    reply(res,429,'Zu viele gleichzeitige Anfragen.');
+    return;
+  }
+  pendingChecks += 1;
+  try {
+    const created = await saveAccount('create',name,password);
+    redirect(res,'/admin?result='+(created ? 'created' : 'exists'));
+  } finally {
+    pendingChecks -= 1;
+  }
+}
+
 const server = createServer(async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -146,6 +219,10 @@ const server = createServer(async (req, res) => {
   res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
   try {
     const {pathname, searchParams} = new URL(req.url, site);
+    if (pathname === '/admin') {
+      await handleAdmin(req,res,searchParams);
+      return;
+    }
     if (pathname === '/api/plan') {
       await handlePlan(req,res);
       return;
@@ -181,7 +258,8 @@ const server = createServer(async (req, res) => {
         redirect(res, '/login', {'Set-Cookie': cookie('', 0)});
         return;
       }
-      reply(res, 200, req.method === 'HEAD' ? '' : plan, {'Content-Type': 'text/html; charset=utf-8'});
+      const html = plan.replace('<!-- ADMIN_LINK -->',account.is_admin === true ? '<a href="/admin">Konten verwalten</a>' : '');
+      reply(res, 200, req.method === 'HEAD' ? '' : html, {'Content-Type': 'text/html; charset=utf-8'});
       return;
     }
     reply(res, 404, 'Seite nicht gefunden.');

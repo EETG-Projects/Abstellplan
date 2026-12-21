@@ -39,3 +39,12 @@ Vor dem Wechsel den alten Plan als JSON exportieren. In der neuen App im Bearbei
 Im Betriebsmodus lädt die Seite den gemeinsamen Stand regelmäßig nach. Ein Schreibvorgang wird nur übernommen, wenn die zugehörige Version noch aktuell ist. Bei einem Konflikt lässt sich der eigene Entwurf exportieren. Danach den Serverstand laden und die gewünschte Änderung erneut vornehmen. Ein JSON-Import ersetzt den ganzen Stand und führt keine Änderungen zusammen.
 
 Alle angelegten Konten haben Zugriff auf denselben Plan und dieselben Bearbeitungsfunktionen. Konten selbst lassen sich über die Verwaltungsdatei und den serverseitigen Schlüssel verwalten.
+
+## Konten auf der Website anlegen
+
+1. Die aktualisierte supabase.sql im SQL Editor ausführen. Bestehende Konten und der gemeinsame Plan bleiben erhalten.
+2. In Render BOOTSTRAP_ADMIN_USERNAME (z. B. admin) und BOOTSTRAP_ADMIN_PASSWORD (mindestens 12 Zeichen) setzen. Der Benutzername darf noch nicht vergeben sein.
+3. Deploy starten. Sobald das Log die erfolgreiche Ersteinrichtung meldet, beide Bootstrap-Variablen aus Render entfernen. Die einmalige Einrichtung kann danach nicht nochmals über die Variablen gestartet werden.
+4. Mit dem Admin-Konto anmelden und oben **Konten verwalten** anklicken. Benutzername und Passwort eintragen. Normale Teamkonten sehen den Admin-Bereich nicht.
+
+Kontoänderungen und das Entfernen normaler Konten sind weiterhin über konto.ps1 möglich. Ein Admin-Passwort lässt sich mit konto.ps1 zurücksetzen. Das Admin-Konto selbst ist vor dem Löschen per konto.ps1 geschützt.
