@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Anmelden | Abstellplan</title>
+<title>Abstellplan Login | EETG</title>
 <style>
 :root{color-scheme:dark;font:1rem/1.5 system-ui,sans-serif;background:#101820;color:#f0f5f8}
 *{box-sizing:border-box}
@@ -35,6 +35,18 @@ p:empty{display:none}
 :root[data-theme=light] .zone-label{fill:#164d47;stroke:#f4f7fb}
 :root[data-theme=light] main{background:var(--panel);border-color:var(--line);border-top-color:var(--accent)}
 .theme-toggle{margin-bottom:.75rem}
+
+.logo{display:flex;align-items:center;gap:.75rem;margin:.75rem 0 1rem}
+.logo img{width:78px;height:auto}
+.intro,.back{color:#b7c7d3}
+.intro{margin:0 0 1rem}
+.back{display:block;text-align:center;margin-top:1rem}
+.message{min-height:1.5rem;color:#ffd0c8}
+.message.success{color:#a7e8ba}
+:root[data-theme=light] .intro,:root[data-theme=light] .back{color:var(--muted)}
+:root[data-theme=light] .message{color:#8e2921}
+:root[data-theme=light] .message.success{color:#1b643d}
+button:disabled{opacity:.65;cursor:wait}
 </style>
 <script>
 try {
@@ -48,13 +60,18 @@ try {
 <body>
 <main>
 <button type="button" class="theme-toggle" id="theme-toggle">Hellmodus</button>
-<h1>Abstellplan</h1>
-<form action="/login" method="post">
-<label>Benutzername<input type="text" name="username" autocomplete="username" minlength="3" maxlength="32" required></label>
-<label>Passwort<input type="password" name="password" autocomplete="current-password" maxlength="512" required></label>
-<p role="alert"><!-- LOGIN_MESSAGE --></p>
-<button type="submit">Anmelden</button>
+<div class="logo"><!-- EETG_LOGO --><strong>EETG</strong></div>
+<h1>Abstellplan Login</h1>
+<p class="intro">Bitte mit deinem EETG-Benutzernamen und Passwort anmelden.</p>
+<form id="loginForm" action="/login" method="post">
+  <label for="username">Benutzername</label>
+  <input id="username" type="text" name="username" autocomplete="username" placeholder="z. B. Jeremy" minlength="2" maxlength="32" required>
+  <label for="password">Passwort</label>
+  <input id="password" type="password" name="password" autocomplete="current-password" maxlength="512" required>
+  <button id="loginButton" type="submit">Anmelden</button>
+  <div id="message" class="message" aria-live="polite"><!-- LOGIN_MESSAGE --></div>
 </form>
+<a class="back" href="https://eetg-projects.github.io/eetgtsw/">← Zur EETG-Startseite</a>
 </main>
 <script>
 {
@@ -69,6 +86,44 @@ try {
     showThemeAction();
   });
   showThemeAction();
+}
+</script>
+<script>
+{
+  const form=document.querySelector('#loginForm');
+  const button=document.querySelector('#loginButton');
+  const message=document.querySelector('#message');
+  function show(text,state='') {
+    message.textContent=text;
+    message.className='message '+state;
+  }
+  form.addEventListener('submit',async event=>{
+    event.preventDefault();
+    const fields=new FormData(form);
+    const username=String(fields.get('username')).trim().toLowerCase();
+    if (!/^[a-z0-9._-]{2,32}$/.test(username)) {
+      show('Benutzername ungültig.','error');
+      return;
+    }
+    button.disabled=true;
+    show('Anmeldung läuft …');
+    fields.set('username',username);
+    try {
+      const result=await fetch(form.action,{
+        method:'POST',headers:{Accept:'application/json'},body:new URLSearchParams(fields)
+      });
+      const reply=await result.json();
+      if (result.ok && reply.ok) {
+        show('Anmeldung erfolgreich.','success');
+        window.location.replace('/');
+        return;
+      }
+      show(reply.message ?? 'Anmeldung fehlgeschlagen. Benutzername oder Passwort prüfen.','error');
+    } catch {
+      show('Die Anmeldung ist vorübergehend nicht erreichbar.','error');
+    }
+    button.disabled=false;
+  });
 }
 </script>
 </body>

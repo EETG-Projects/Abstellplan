@@ -24,7 +24,7 @@ async function rpc(name, operation, payload = {}) {
 
 export function normalizeUsername(value) {
   const name = value?.trim().toLowerCase();
-  return name && /^[a-z0-9._-]{3,32}$/.test(name) ? name : null;
+  return name && /^[a-z0-9._-]{2,32}$/.test(name) ? name : null;
 }
 
 function passwordHash(password,salt) {

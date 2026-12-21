@@ -11,6 +11,10 @@ if (!local && !secure) throw new Error('APP_ORIGIN muss die öffentliche HTTPS-A
 const cookieName = secure ? '__Host-abstellplan_session' : 'abstellplan_session';
 const plan = await readFile(new URL('./private/abstellplan.html', import.meta.url), 'utf8');
 const loginPage = await readFile(new URL('./login.html', import.meta.url), 'utf8');
+const logo = await readFile(new URL('./assets/img/eetg-logo.png',import.meta.url)).catch(error=>{
+  if (error.code === 'ENOENT') return null;
+  throw error;
+});
 const adminPage = await readFile(new URL('./admin.html', import.meta.url), 'utf8');
 const bootstrapName = process.env.BOOTSTRAP_ADMIN_USERNAME;
 const bootstrapPassword = process.env.BOOTSTRAP_ADMIN_PASSWORD;
@@ -24,7 +28,7 @@ if (bootstrapName || bootstrapPassword) {
     : 'Admin-Ersteinrichtung war bereits abgeschlossen.');
 }
 const allowedErrors = {
-  credentials: 'Anmeldung fehlgeschlagen. Prüfe Benutzername und Passwort.',
+  credentials: 'Anmeldung fehlgeschlagen. Benutzername oder Passwort prüfen.',
   unavailable: 'Die Anmeldung ist vorübergehend nicht erreichbar.',
   rate: 'Zu viele Anmeldeversuche. Versuche es später erneut.'
 };
@@ -63,6 +67,16 @@ function allowAttempt(username) {
   return true;
 }
 
+function loginResult(req,res,error,headers={}) {
+  if (req.headers.accept === 'application/json') {
+    const status = error === 'rate' ? 429 : error === 'unavailable' ? 503 : error ? 401 : 200;
+    reply(res,status,JSON.stringify(error ? {message:allowedErrors[error]} : {ok:true}),
+      {'Content-Type':'application/json; charset=utf-8',...headers});
+    return;
+  }
+  redirect(res,error ? '/login?error='+error : '/',headers);
+}
+
 async function login(req, res) {
   if (req.headers['content-type']?.split(';')[0] !== 'application/x-www-form-urlencoded') {
     reply(res, 415, 'Ungültiges Formular.');
@@ -80,11 +94,11 @@ async function login(req, res) {
   const username = normalizeUsername(fields.get('username'));
   const password = fields.get('password');
   if (!username || !password || password.length > 512) {
-    redirect(res, '/login?error=credentials');
+    loginResult(req,res,'credentials');
     return;
   }
   if (!allowAttempt(username)) {
-    redirect(res, '/login?error=rate');
+    loginResult(req,res,'rate');
     return;
   }
   pendingChecks += 1;
@@ -92,10 +106,12 @@ async function login(req, res) {
     const account = await authenticate(username, password);
     const session = account && await createSession(account);
     if (!session) {
-      redirect(res, '/login?error=credentials');
+      loginResult(req,res,'credentials');
       return;
     }
-    redirect(res, '/', {'Set-Cookie': cookie(session.token, session.seconds)});
+    loginResult(req,res,null,{'Set-Cookie':cookie(session.token,session.seconds)});
+  } catch {
+    loginResult(req,res,'unavailable');
   } finally {
     pendingChecks -= 1;
   }
@@ -216,7 +232,7 @@ const server = createServer(async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'same-origin');
-  res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
+  res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
   try {
     const {pathname, searchParams} = new URL(req.url, site);
     if (pathname === '/admin') {
@@ -231,10 +247,20 @@ const server = createServer(async (req, res) => {
       reply(res, 403, 'Anfrage abgelehnt.');
       return;
     }
+    if (req.method === 'GET' && pathname === '/assets/img/eetg-logo.png' && logo) {
+      reply(res,200,logo,{'Content-Type':'image/png'});
+      return;
+    }
     if (req.method === 'GET' && pathname === '/login') {
+      const token=sessionToken(req);
+      if (token && await sessionAccount(token)) {
+        redirect(res,'/');
+        return;
+      }
       const error = searchParams.get('error');
       const message = Object.hasOwn(allowedErrors, error) ? allowedErrors[error] : '';
-      reply(res, 200, loginPage.replace('<!-- LOGIN_MESSAGE -->', message), {'Content-Type': 'text/html; charset=utf-8'});
+      reply(res, 200, loginPage.replace('<!-- LOGIN_MESSAGE -->',message).replace('<!-- EETG_LOGO -->',logo ?
+        '<img src="/assets/img/eetg-logo.png" alt="EETG">' : ''), {'Content-Type': 'text/html; charset=utf-8'});
       return;
     }
     if (req.method === 'POST' && pathname === '/login') {
