@@ -177,11 +177,11 @@ try {
 </head>
 <body>
 <main>
-<header><div class="header-actions"><!-- ADMIN_LINK --><button type="button" class="theme-toggle" id="theme-toggle">Hellmodus</button><form method="post" action="/logout"><button type="submit">Abmelden</button></form></div>
+<header><div class="header-actions"><a id="admin-link" href="./admin.html" hidden>Konten verwalten</a><button type="button" class="theme-toggle" id="theme-toggle">Hellmodus</button><button id="logout" type="button">Abmelden</button></div>
 <h1>Abstellplan</h1>
 <p>Zeichne deine Gleise und verwalte ihre Belegung direkt im Plan.</p>
 </header>
-<div class="workspace">
+<div class="workspace" id="workspace" inert>
 <aside class="vehicle-sidebar" aria-label="Fahrzeuge">
   <details id="vehicle-menu">
     <summary>Fahrzeuge <span id="vehicle-count"></span></summary>
@@ -280,7 +280,8 @@ try {
     </div>
   </form>
 </dialog>
-<script>
+<script type="module">
+import { teamApi } from './client.js';
 // Roleplay-Belegung im Feld vehicles eintragen. Fahrzeuglängen als lengthM in Metern angeben.
 const query = document.querySelector('#query');
 const occupancy = document.querySelector('#occupancy');
@@ -666,6 +667,7 @@ let dirty = false;
 let syncing = false;
 let loading = false;
 let conflict = false;
+let expired = false;
 
 editorControls.inert = true;
 
@@ -680,8 +682,9 @@ async function loadShared(force=false) {
   if (loading || syncing || (!force && (dirty || conflict || editing || parkingDialog.open || noteDialog.open))) return;
   loading = true;
   try {
-    const response = await fetch('/api/plan',{cache:'no-store'});
+    const response = await teamApi.request('/plan');
     if (response.status===401) {
+      expired=true;
       reportSync('Die Anmeldung ist abgelaufen. Melde dich erneut an.',{reload:true,download:dirty});
       return;
     }
@@ -694,6 +697,7 @@ async function loadShared(force=false) {
       dirty=false;
       conflict=false;
       editorControls.inert=false;
+      document.querySelector('#workspace').inert=false;
       clearDraft();
       updateDrawing();
     }
@@ -719,7 +723,7 @@ async function syncPlan() {
       const body=JSON.stringify({revision,document:{version:1,tracks,zones}});
       dirty=false;
       reportSync('Wird gespeichert …');
-      const response=await fetch('/api/plan',{
+      const response=await teamApi.request('/plan',{
         method:'PUT',headers:{'Content-Type':'application/json'},body
       });
       if (response.status===409) {
@@ -729,6 +733,7 @@ async function syncPlan() {
         return;
       }
       if (response.status===401) {
+      expired=true;
         dirty=true;
         reportSync('Die Anmeldung ist abgelaufen. Exportiere bei Bedarf deinen Stand und melde dich erneut an.',{reload:true,download:true});
         return;
@@ -748,7 +753,8 @@ async function syncPlan() {
 syncRetry.addEventListener('click',()=>{if(dirty) void syncPlan(); else void loadShared(true);});
 syncReload.addEventListener('click',()=>{
   if (dirty && !confirm('Ungespeicherte Änderungen verwerfen?')) return;
-  window.location.reload();
+  if (expired) {teamApi.clearSession();location.replace('./index.html');}
+  else window.location.reload();
 });
 
 function drawPath(points, className) {
@@ -990,8 +996,32 @@ applyZoom();
 query.addEventListener('input', update);
 occupancy.addEventListener('change', update);
 update();
-loadShared(true);
-setInterval(()=>loadShared(),5000);
+
+document.querySelector('#logout').addEventListener('click',async ()=>{
+  if (dirty && !confirm('Ungespeicherte Änderungen verwerfen?')) return;
+  try {await teamApi.post('/logout',{});} finally {
+    teamApi.clearSession();
+    location.replace('./index.html');
+  }
+});
+if (!teamApi.hasSession()) {
+  location.replace('./index.html');
+} else {
+  try {
+    const response=await teamApi.request('/session');
+    if (response.status===401) {
+      teamApi.clearSession();
+      location.replace('./index.html');
+    } else if (response.ok) {
+      document.querySelector('#admin-link').hidden=!(await response.json()).isAdmin;
+      void loadShared(true);
+      setInterval(()=>loadShared(),5000);
+    } else {
+      reportSync('Die Anmeldung konnte nicht geprüft werden.',{reload:true});
+    }
+  } catch {reportSync('Supabase ist gerade nicht erreichbar.',{reload:true});}
+}
+
 </script>
 
 <script>

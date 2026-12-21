@@ -36,6 +36,7 @@ p:empty{display:none}
 :root[data-theme=light] main{background:var(--panel);border-color:var(--line);border-top-color:var(--accent)}
 .theme-toggle{margin-bottom:.75rem}
 main>a{color:inherit}
+[hidden]{display:none!important}
 </style>
 <script>
 try {
@@ -49,14 +50,14 @@ try {
 <body>
 <main>
 <button type="button" class="theme-toggle" id="theme-toggle">Hellmodus</button>
-<a href="/">Zum Abstellplan</a>
+<a href="./abstellplan.html">Zum Abstellplan</a>
 <h1>Konto anlegen</h1>
-<form action="/admin" method="post">
+<form id="account-form" method="post" hidden>
 <label>Benutzername<input type="text" name="username" autocomplete="off" minlength="2" maxlength="32" required></label>
 <label>Passwort<input type="password" name="password" autocomplete="new-password" minlength="12" maxlength="512" required></label>
-<p role="status"><!-- ADMIN_MESSAGE --></p>
 <button type="submit">Konto erstellen</button>
 </form>
+<p id="admin-message" role="status">Zugriff wird geprüft …</p>
 </main>
 <script>
 {
@@ -72,6 +73,31 @@ try {
   });
   showThemeAction();
 }
+</script>
+<script type="module">
+import {teamApi} from './client.js';
+const form=document.querySelector('#account-form');
+const message=document.querySelector('#admin-message');
+form.addEventListener('submit',async event=>{
+  event.preventDefault();
+  const data=new FormData(form);
+  const button=form.querySelector('button[type="submit"]');
+  button.disabled=true;
+  try {
+    const response=await teamApi.post('/admin',Object.fromEntries(data));
+    if (response.status===401) {teamApi.clearSession();location.replace('./index.html');return;}
+    const result=await response.json();
+    message.textContent=response.ok?'Konto erstellt.':result.message;
+    if (response.ok) form.reset();
+  } catch {message.textContent='Konto konnte gerade nicht erstellt werden.';}
+  finally {button.disabled=false;}
+});
+try {
+  const response=await teamApi.request('/session');
+  if (response.status===401) {teamApi.clearSession();location.replace('./index.html');}
+  else if (response.ok && (await response.json()).isAdmin) {form.hidden=false;message.textContent='';}
+  else {message.textContent='Konten können nur Administratoren anlegen.';}
+} catch {message.textContent='Der Zugriff konnte nicht geprüft werden.';}
 </script>
 </body>
 </html>
