@@ -5,36 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Konten | Abstellplan</title>
 <style>
-:root{color-scheme:dark;font:1rem/1.5 system-ui,sans-serif;background:#101820;color:#f0f5f8}
+:root{color-scheme:dark;font:1rem/1.5 system-ui,sans-serif;background:#0e1119;color:#edf3fc}
 *{box-sizing:border-box}
 body{margin:0;padding:1rem;min-height:100vh;display:grid;place-items:center}
-main{width:min(100%,29rem);padding:clamp(1rem,5vw,2rem);background:#172430;border:1px solid #354756;border-top:4px solid #f4c578;border-radius:.75rem}
+main{width:min(100%,29rem);padding:clamp(1rem,5vw,2rem);background:#151c2a;border:1px solid #2b3a50;border-top:4px solid #77acff;border-radius:.75rem}
 h1{margin:0 0 1rem}
 form,label{display:grid;gap:.45rem}
 form{gap:1rem}
-input,button{padding:.75rem;border-radius:.45rem;border:1px solid #5b7182;background:#101820;color:inherit;font:inherit}
-button{color:#101820;background:#f4c578;font-weight:700;cursor:pointer}
-:focus-visible{outline:2px solid #f4c578;outline-offset:3px}
+input,button{padding:.75rem;border-radius:.45rem;border:1px solid #41546d;background:#0e1119;color:inherit;font:inherit}
+button{color:#0e1119;background:#77acff;font-weight:700;cursor:pointer}
+:focus-visible{outline:2px solid #77acff;outline-offset:3px}
 p{color:#ffd0c8;margin:0}
 p:empty{display:none}
 
-.theme-toggle{min-width:8rem}
-:root[data-theme=light]{color-scheme:light;--bg:#f4f7fb;--panel:#fff;--line:#8395a6;--text:#172430;--muted:#43586a;--accent:#925706;background:var(--bg);color:var(--text)}
-:root[data-theme=light] body{background:var(--bg);color:var(--text)}
-:root[data-theme=light] main,:root[data-theme=light] input,:root[data-theme=light] button{color:var(--text)}
-:root[data-theme=light] input,:root[data-theme=light] button{background:var(--panel);border-color:var(--line)}
-:root[data-theme=light] button[type=submit]{background:#f4c578;color:#172430}
-:root[data-theme=light] .stock-label{fill:#fff}
-:root[data-theme=light] .remove-track,:root[data-theme=light] p[role=alert]{color:#8e2921}
-:root[data-theme=light] .empty,:root[data-theme=light] .ready{color:#1b643d}
-:root[data-theme=light] .repair{color:#84490d}
-:root[data-theme=light] #diagram.custom-map.editing{background:#e5edf5}
-:root[data-theme=light] .draw-rail{stroke:#486174}
-:root[data-theme=light] .draw-draft{stroke:#925706}
-:root[data-theme=light] .zone-area{fill:#13837529;stroke:#156d63}
-:root[data-theme=light] .zone-label{fill:#164d47;stroke:#f4f7fb}
-:root[data-theme=light] main{background:var(--panel);border-color:var(--line);border-top-color:var(--accent)}
-.theme-toggle{margin-bottom:.75rem}
 main>a{color:inherit}
 [hidden]{display:none!important}
 
@@ -47,7 +30,7 @@ main{width:min(100%,36rem)}
 #accounts{margin-top:1.75rem}
 #accounts h2{font-size:1.15rem;margin:0 0 .45rem}
 #account-table{width:100%;border-collapse:collapse}
-#account-table th,#account-table td{padding:.5rem;text-align:left;border-bottom:1px solid #5b7182;overflow-wrap:anywhere}
+#account-table th,#account-table td{padding:.5rem;text-align:left;border-bottom:1px solid #41546d;overflow-wrap:anywhere}
 
 main{width:min(100%,48rem)}
 #account-form h2{font-size:1.15rem;margin:0}
@@ -55,25 +38,21 @@ main{width:min(100%,48rem)}
 #account-table th,#account-table td{padding:.45rem}
 .row-actions{display:flex;flex-wrap:wrap;gap:.45rem}
 .row-actions button{min-height:44px;padding:.45rem .6rem}
-#edit-dialog{width:min(100% - 2rem,30rem);padding:1.25rem;border:1px solid #5b7182;border-radius:.75rem;background:#172430;color:#f0f5f8}
+#edit-dialog{width:min(100% - 2rem,30rem);padding:1.25rem;border:1px solid #41546d;border-radius:.75rem;background:#151c2a;color:#edf3fc}
 #edit-dialog::backdrop{background:#0009}
 #edit-dialog select{font:inherit;padding:.6rem;border-radius:.45rem}
 .activate{display:flex;align-items:center}
 .activate input{width:auto;min-height:auto}
-:root[data-theme=light] #edit-dialog{background:var(--panel);color:var(--text);border-color:var(--line)}
+
+:root{color-scheme:dark;--primary:#347bea;--primary-hover:#4389f1;--focus:#78afff;--active:#63d5ea}
+button[type=submit]{background:var(--primary);border-color:var(--primary);color:#fff}
+button[type=submit]:hover{background:var(--primary-hover);border-color:var(--primary-hover)}
+:focus-visible{outline-color:var(--focus)}
 </style>
-<script>
-try {
-  const savedTheme = localStorage.getItem('abstellplan-theme');
-  document.documentElement.dataset.theme = savedTheme === 'light' || savedTheme === 'dark'
-    ? savedTheme
-    : (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-} catch {}
-</script>
+
 </head>
 <body>
 <main>
-<button type="button" class="theme-toggle" id="theme-toggle">Hellmodus</button>
 <a href="./abstellplan.html">Zum Abstellplan</a>
 <h1>Konten verwalten</h1>
 <form id="account-form" method="post" hidden>
@@ -96,21 +75,7 @@ try {
     <div class="row-actions"><button type="submit">Speichern</button><button type="button" id="cancel-edit">Abbrechen</button></div>
   </form>
 </dialog>
-<script>
-{
-  const themeToggle = document.querySelector('#theme-toggle');
-  const root = document.documentElement;
-  function showThemeAction() {
-    themeToggle.textContent = root.dataset.theme === 'light' ? 'Dunkelmodus' : 'Hellmodus';
-  }
-  themeToggle.addEventListener('click', () => {
-    root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
-    try { localStorage.setItem('abstellplan-theme', root.dataset.theme); } catch {}
-    showThemeAction();
-  });
-  showThemeAction();
-}
-</script>
+
 <script type="module">
 import {teamApi} from './client.js';
 const form=document.querySelector('#account-form');

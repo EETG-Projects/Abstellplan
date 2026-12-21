@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Abstellplan</title>
 <style>
-:root{color-scheme:dark;--bg:#101820;--panel:#172430;--line:#354756;--text:#f0f5f8;--muted:#b7c7d3;--accent:#f4c578}
+:root{color-scheme:dark;--bg:#0e1119;--panel:#151c2a;--line:#2b3a50;--text:#edf3fc;--muted:#acbdd4;--accent:#77acff}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:1rem/1.5 system-ui,sans-serif}
 main{width:min(1120px,100% - 2rem);margin:3rem auto}
@@ -35,16 +35,16 @@ small{display:block;color:var(--muted);margin-top:.25rem}
 .empty{margin:0;color:#a7e8ba}
 @media(max-width:600px){main{margin:1rem auto}article{grid-template-columns:1fr}.track-name{border-right:0;border-bottom:1px solid var(--line)}}
 
-.diagram{background:#121e28;border:1px solid var(--line);border-radius:.75rem;overflow:hidden;margin:1.5rem 0 0}
+.diagram{background:#101725;border:1px solid var(--line);border-radius:.75rem;overflow:hidden;margin:1.5rem 0 0}
 .diagram figcaption{padding:.75rem 1rem;background:var(--panel);color:var(--muted);font-size:.875rem}
 .diagram-scroll{overflow-x:auto;padding:.6rem}
 #diagram{display:block;width:100%;min-width:880px;height:auto}
-.rail{fill:none;stroke:#9cb0bf;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.rail{fill:none;stroke:#93aac7;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .rail.free{stroke:#8ad6a1}
 .rail.dim,.track-link.dim{opacity:.35}
 .diagram-label{fill:var(--text);font:700 15px system-ui,sans-serif}
 .diagram-caption{fill:var(--muted);font:14px system-ui,sans-serif}
-.stock{fill:#294251;stroke:#a4bfce;stroke-width:1}
+.stock{fill:#213653;stroke:#a4bfce;stroke-width:1}
 .stock.ready{fill:#224c39;stroke:#a7e8ba}
 .stock.repair{fill:#4c3626;stroke:#ffd2a0}
 .stock-label{fill:var(--text);font:700 13px ui-monospace,monospace;text-anchor:middle;dominant-baseline:middle}
@@ -52,14 +52,14 @@ small{display:block;color:var(--muted);margin-top:.25rem}
 article:target{outline:2px solid var(--accent)}
 
 .diagram a{color:var(--accent)}
-.track-tag{fill:#172430;stroke:#718698;stroke-width:1}
+.track-tag{fill:#151c2a;stroke:#6380a4;stroke-width:1}
 .track-link:hover .track-tag,.track-link:focus .track-tag{stroke:var(--accent);stroke-width:2}
-.context-rail{fill:none;stroke:#718698;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.context-rail{fill:none;stroke:#6380a4;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 .plan-controls{padding:.75rem 1rem}
 .plan-controls label{display:flex;align-items:center;gap:.75rem}
 #diagram{width:var(--plan-width,100%);min-width:1000px;background:white}
-.track-tag{fill:#17476b;stroke:#fff;stroke-width:2}
+.track-tag{fill:#2356a1;stroke:#fff;stroke-width:2}
 .track-link.dim{opacity:.22}
 .track-link:focus .track-tag,.track-link:hover .track-tag{fill:#091c2c;stroke:#d98100;stroke-width:4}
 .stock-label{font-size:23px}
@@ -80,12 +80,12 @@ dialog::backdrop{background:#0009}
 [hidden]{display:none!important}
 #editor-message:empty{display:none}
 #editor-message{flex-basis:100%}
-#diagram.custom-map{background:#121e28}
+#diagram.custom-map{background:#101725}
 #diagram.drawing{cursor:crosshair;touch-action:manipulation}
-.draw-rail{fill:none;stroke:#9cb0bf;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.draw-rail{fill:none;stroke:#93aac7;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
 .draw-hit{fill:none;stroke:transparent;stroke-width:28;pointer-events:stroke}
-.draw-draft{stroke:#f4c578;stroke-dasharray:12 8}
-.draw-node{fill:#f4c578;pointer-events:none}
+.draw-draft{stroke:#77acff;stroke-dasharray:12 8}
+.draw-node{fill:#77acff;pointer-events:none}
 button:disabled{opacity:.5;cursor:default}
 
 main{width:calc(100% - clamp(1rem, 3vw, 3rem));max-width:none;margin:1.25rem auto 3rem}
@@ -135,49 +135,45 @@ dialog{width:min(40rem,calc(100% - 1.5rem));padding:clamp(1rem,3vw,1.75rem)}
 @media(max-width:520px){#consist-inputs{grid-template-columns:1fr}}
 
 .zone-area{fill:#51b8ab32;stroke:#77d8cc;stroke-width:2;stroke-dasharray:8 4;pointer-events:none}
-.zone-label{fill:#b5eee7;font:700 19px system-ui,sans-serif;pointer-events:none;paint-order:stroke;stroke:#121e28;stroke-width:4px}
+.zone-label{fill:#b5eee7;font:700 19px system-ui,sans-serif;pointer-events:none;paint-order:stroke;stroke:#101725;stroke-width:4px}
 #zone-list{list-style:none;padding:0;display:grid;gap:.45rem}
 
 .plan-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem}
 .plan-controls label{gap:.45rem}
 .plan-controls select{min-width:5.5rem}
 #diagram.custom-map{background:transparent}
-#diagram.custom-map.editing{background:#121e28}
+#diagram.custom-map.editing{background:#101725}
 #mode[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
 #note-form{display:grid;gap:.8rem}
 #note-text{resize:vertical;min-height:6rem;width:100%;padding:.6rem;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:.5rem}
 .plan-note{white-space:pre-wrap;overflow-wrap:anywhere}
 
-.theme-toggle{min-width:8rem}
-:root[data-theme=light]{color-scheme:light;--bg:#f4f7fb;--panel:#fff;--line:#8395a6;--text:#172430;--muted:#43586a;--accent:#925706;background:var(--bg);color:var(--text)}
-:root[data-theme=light] body{background:var(--bg);color:var(--text)}
-:root[data-theme=light] main,:root[data-theme=light] input,:root[data-theme=light] button{color:var(--text)}
-:root[data-theme=light] input,:root[data-theme=light] button{background:var(--panel);border-color:var(--line)}
-:root[data-theme=light] button[type=submit]{background:#f4c578;color:#172430}
-:root[data-theme=light] .stock-label{fill:#fff}
-:root[data-theme=light] .remove-track,:root[data-theme=light] p[role=alert]{color:#8e2921}
-:root[data-theme=light] .empty,:root[data-theme=light] .ready{color:#1b643d}
-:root[data-theme=light] .repair{color:#84490d}
-:root[data-theme=light] #diagram.custom-map.editing{background:#e5edf5}
-:root[data-theme=light] .draw-rail{stroke:#486174}
-:root[data-theme=light] .draw-draft{stroke:#925706}
-:root[data-theme=light] .zone-area{fill:#13837529;stroke:#156d63}
-:root[data-theme=light] .zone-label{fill:#164d47;stroke:#f4f7fb}
 .header-actions{float:right;display:flex;gap:.45rem;flex-wrap:wrap}
 .header-actions a{align-self:center;color:var(--text);padding:.5rem}
+
+#infrastructure-list{list-style:none;padding:0;display:grid;gap:.45rem}
+.infrastructure{pointer-events:none}
+.turnout-point{fill:#63d5ea;stroke:#0e1420;stroke-width:2}
+.buffer-stop{fill:none;stroke:#ffb654;stroke-width:6;stroke-linecap:round}
+.shed-area{fill:#9883eb33;stroke:#ad96ff;stroke-width:3}
+.shed-divider{stroke:#ad96ff99;stroke-width:2}
+.turntable{fill:#182943;stroke:#74acee;stroke-width:3}
+.turntable-bridge{fill:none;stroke:#6ccdef;stroke-width:5}
+
+:root{color-scheme:dark;--primary:#347bea;--primary-hover:#4389f1;--focus:#78afff;--active:#63d5ea}
+button[type=submit]{background:var(--primary);border-color:var(--primary);color:#fff}
+button[type=submit]:hover{background:var(--primary-hover);border-color:var(--primary-hover)}
+:focus-visible{outline-color:var(--focus)}
+
+#mode[aria-pressed=true]{border-color:var(--active);color:var(--active)}
+.draw-node{fill:var(--active)}
+.draw-draft{stroke:var(--active)}
 </style>
-<script>
-try {
-  const savedTheme = localStorage.getItem('abstellplan-theme');
-  document.documentElement.dataset.theme = savedTheme === 'light' || savedTheme === 'dark'
-    ? savedTheme
-    : (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-} catch {}
-</script>
+
 </head>
 <body>
 <main>
-<header><div class="header-actions"><a id="admin-link" href="./konten.html" hidden>Konten verwalten</a><button type="button" class="theme-toggle" id="theme-toggle">Hellmodus</button><button id="logout" type="button">Abmelden</button></div>
+<header><div class="header-actions"><a id="admin-link" href="./konten.html" hidden>Konten verwalten</a><button id="logout" type="button">Abmelden</button></div>
 <h1>Abstellplan</h1>
 <p>Zeichne deine Gleise und verwalte ihre Belegung direkt im Plan.</p>
 </header>
@@ -195,6 +191,9 @@ try {
   <div id="editor-tools" hidden>
     <button id="draw-track" type="button">Gleis zeichnen</button>
     <button id="draw-zone" type="button">Zone zeichnen</button>
+    <button id="add-turnout" type="button">Weiche einfügen</button>
+    <button id="add-buffer" type="button">Prellbock setzen</button>
+    <button id="add-roundhouse" type="button">Ringlokschuppen einfügen</button>
     <button id="undo-point" type="button" disabled>Letzten Punkt zurück</button>
     <button id="cancel-draw" type="button" disabled>Abbrechen</button>
     <button id="export-layout" type="button">Plan exportieren</button>
@@ -240,6 +239,7 @@ try {
 <button id="sync-export" type="button" hidden>Eigenen Stand exportieren</button>
 <p id="summary" role="status"></p>
 <section id="track-list" aria-label="Gleisbelegung"></section>
+<section id="infrastructure-section" hidden><h2>Gleisobjekte</h2><ul id="infrastructure-list"></ul></section>
 <section id="zone-section" hidden><h2>Zonen</h2><ul id="zone-list"></ul></section>
 <noscript><p>Aktiviere JavaScript, um die Gleisbelegung anzuzeigen.</p></noscript>
 </div>
@@ -411,6 +411,7 @@ function updateVehicleMenu() {
 function update() {
   updateVehicleMenu();
   updateZoneList();
+  updateInfrastructureList();
   const terms = query.value.trim().toLowerCase().split(/\s+/);
   const visible = tracks.filter(track => {
     const occupied = track.vehicles.length > 0;
@@ -619,6 +620,184 @@ let tracks = [];
 let draft = null;
 let zoneStart = null;
 let drawingZone = false;
+const infrastructureButtons = {
+  turnout:document.querySelector('#add-turnout'),
+  buffer:document.querySelector('#add-buffer'),
+  roundhouse:document.querySelector('#add-roundhouse')
+};
+const infrastructureList=document.querySelector('#infrastructure-list');
+const infrastructureSection=document.querySelector('#infrastructure-section');
+const infrastructureNames={turnout:'Weiche',buffer:'Prellbock',roundhouse:'Ringlokschuppen'};
+const constructionHints={
+  turnout:['Klicke auf die Weichenspitze.','Klicke auf das Ende des geraden Strangs.','Klicke auf das Ende des abzweigenden Strangs.'],
+  buffer:['Klicke auf das Gleisende.','Klicke Richtung Einfahrt, um den Prellbock auszurichten.'],
+  roundhouse:['Klicke auf den Mittelpunkt der Drehscheibe.','Klicke in Richtung der Schuppenmitte.']
+};
+let infrastructureDraft=null;
+let symbols=[];
+
+for (const [type,button] of Object.entries(infrastructureButtons)) {
+  button.addEventListener('click',()=>{
+    infrastructureDraft={type,points:[]};
+    editorMessage.textContent=constructionHints[type][0];
+    updateDrawing();
+  });
+}
+
+function updateInfrastructureList(){
+  infrastructureSection.hidden=!symbols.length;
+  infrastructureList.replaceChildren(...symbols.map(symbol=>{
+    const row=element('li','','parked-row');
+    const label=symbol.type==='roundhouse' ? symbol.id+' · '+infrastructureNames[symbol.type] : infrastructureNames[symbol.type];
+    const remove=element('button',label+' entfernen');
+    remove.type='button';
+    remove.addEventListener('click',()=>{
+      const note=symbol.type==='roundhouse'?' Die Schuppengleise bleiben mit ihrer Belegung im Plan.':'';
+      if (!confirm(label+' entfernen?'+note)) return;
+      symbols=symbols.filter(item=>item!==symbol);
+      saveLayout();
+      update();
+    });
+    row.append(element('span',label));
+    if (editing) row.append(remove);
+    return row;
+  }));
+}
+
+function pointAt(center,radius,angle){
+  return [center[0]+radius*Math.cos(angle),center[1]+radius*Math.sin(angle)]
+    .map(value=>Math.round(value*100)/100);
+}
+
+function direction(a,b){
+  return Math.atan2(b[1]-a[1],b[0]-a[0]);
+}
+
+function roundhouseBounds(angle){
+  return [angle-Math.PI/3,angle+Math.PI/3];
+}
+
+function shedArc(center,radius,from,to){
+  return 'M '+pointAt(center,radius,from).join(' ')+' A '+radius+' '+radius+' 0 0 1 '+pointAt(center,radius,to).join(' ');
+}
+
+function renderInfrastructure(symbol){
+  const [a,b,c]=symbol.points;
+  const group=svgNode('g',{class:'infrastructure'});
+  group.append(svgNode('title',{},infrastructureNames[symbol.type]+(symbol.type==='roundhouse'?' '+symbol.id:'')));
+  if (symbol.type==='turnout') {
+    group.append(drawPath([b,a,c],'draw-rail'),
+      svgNode('circle',{cx:a[0],cy:a[1],r:6,class:'turnout-point'}));
+  } else if (symbol.type==='buffer') {
+    const angle=direction(a,b)+Math.PI/2;
+    group.append(drawPath([pointAt(a,11,angle),pointAt(a,11,angle+Math.PI)],'buffer-stop'));
+  } else {
+    const heading=direction(a,b);
+    const [from,to]=roundhouseBounds(heading);
+    const outer=166,inner=85;
+    const footprint=shedArc(a,outer,from,to)+' L '+pointAt(a,inner,to).join(' ')+' A '+inner+' '+inner+' 0 0 0 '+pointAt(a,inner,from).join(' ')+' Z';
+    group.append(svgNode('path',{d:footprint,class:'shed-area'}),
+      svgNode('circle',{cx:a[0],cy:a[1],r:34,class:'turntable'}),
+      drawPath([pointAt(a,34,heading+Math.PI),pointAt(a,34,heading)],'turntable-bridge'));
+    for (let i=1;i<symbol.stalls;i++){
+      const angle=from+(to-from)*i/symbol.stalls;
+      group.append(drawPath([pointAt(a,inner,angle),pointAt(a,outer,angle)],'shed-divider'));
+    }
+    const label=pointAt(a,53,heading+Math.PI);
+    group.append(svgNode('text',{x:label[0],y:label[1],class:'zone-label','text-anchor':'middle'},symbol.id));
+  }
+  diagram.append(group);
+}
+
+function infrastructureSnap(point){
+  const [x,y]=point;
+  let closest=point, distance=15;
+  for (const track of tracks) {
+    for(let i=1;i<track.points.length;i++){
+      const [a,b]=track.points.slice(i-1,i+1);
+      const dx=b[0]-a[0],dy=b[1]-a[1];
+      const length=dx*dx+dy*dy;
+      if (!length) continue;
+      const t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/length));
+      const candidate=[a[0]+t*dx,a[1]+t*dy];
+      const current=Math.hypot(candidate[0]-x,candidate[1]-y);
+      if (current<distance) {closest=candidate;distance=current;}
+    }
+  }
+  return closest.map(value=>Math.round(value*100)/100);
+}
+
+function insideMap([x,y],margin=0){
+  return x>=margin && x<=mapWidth-margin && y>=margin && y<=mapHeight-margin;
+}
+
+function finishRoundhouse(points){
+  const [center,towards]=points;
+  const [from,to]=roundhouseBounds(direction(center,towards));
+  const footprint=[pointAt(center,166,from),pointAt(center,166,to)];
+  for(const angle of [0,Math.PI/2,Math.PI,3*Math.PI/2,2*Math.PI,-Math.PI/2,-Math.PI]){
+    if(angle>=from && angle<=to) footprint.push(pointAt(center,166,angle));
+  }
+  if(!insideMap(center,54)||!footprint.every(point=>insideMap(point,2))){
+    editorMessage.textContent='Der Schuppen würde über die Planfläche hinausragen. Wähle eine andere Richtung.';
+    return false;
+  }
+  const input=prompt('Wie viele Schuppengleise? (3 bis 12)','6');
+  if (input===null) {clearDraft();updateDrawing();return false;}
+  const stalls=Number(input);
+  if (!Number.isInteger(stalls)||stalls<3||stalls>12) {
+    editorMessage.textContent='Wähle die Richtung und gib 3 bis 12 Schuppengleise an.';
+    return false;
+  }
+  const lengthText=prompt('Nutzlänge je Stand in Metern (leer lassen, falls unbekannt)','');
+  if (lengthText===null) {clearDraft();updateDrawing();return false;}
+  const length=lengthText.trim() ? Number(lengthText.replace(',','.')) : null;
+  if (length!==null && (!Number.isFinite(length)||length<=0)){
+    editorMessage.textContent='Wähle die Richtung und gib eine positive Nutzlänge an oder lasse sie leer.';
+    return false;
+  }
+  let number=1;
+  while(symbols.some(symbol=>symbol.id==='RLS'+number) || tracks.some(track=>track.id.toUpperCase().startsWith('RLS'+number+'-'))) number++;
+  const id='RLS'+number;
+  for (let i=0;i<stalls;i++){
+    const angle=from+(to-from)*(i+.5)/stalls;
+    tracks.push({id:id+'-'+String(i+1).padStart(2,'0'),label:'',area:'Ringlokschuppen',
+      points:[pointAt(center,34,angle),pointAt(center,155,angle)],usableLengthM:length,vehicles:[]});
+  }
+  symbols.push({type:'roundhouse',id,points,stalls});
+  return true;
+}
+
+function addInfrastructurePoint(x,y){
+  const shape=infrastructureDraft;
+  const [first,second]=shape.points;
+  const next=shape.type==='roundhouse' ? [x,y].map(value=>Math.round(value)) : infrastructureSnap([x,y]);
+  if ((first && Math.hypot(first[0]-next[0],first[1]-next[1])<10) ||
+      (second && Math.hypot(second[0]-next[0],second[1]-next[1])<10)) return;
+  if (shape.type==='turnout' && !second){
+    shape.points.push(next);
+    editorMessage.textContent=constructionHints.turnout[shape.points.length];
+    updateDrawing();
+    return;
+  }
+  if (!first){
+    shape.points.push(next);
+    editorMessage.textContent=constructionHints[shape.type][1];
+    updateDrawing();
+    return;
+  }
+  const points=[...shape.points,next];
+  if (shape.type==='roundhouse'){
+    if(!finishRoundhouse(points))return;
+  } else {
+    symbols.push({type:shape.type,id:crypto.randomUUID(),points});
+  }
+  clearDraft();
+  saveLayout();
+  editorMessage.textContent=infrastructureNames[shape.type]+' eingefügt.';
+  updateDrawing();
+}
+
 let zones = [];
 
 function readLayout(raw) {
@@ -655,7 +834,21 @@ function readLayout(raw) {
     ![zone.x,zone.y,zone.width,zone.height].every(Number.isFinite) ||
     zone.x < 0 || zone.y < 0 || zone.width <= 0 || zone.height <= 0 ||
     zone.x+zone.width > mapWidth || zone.y+zone.height > mapHeight)) throw Error('Zonen');
-  return {tracks:loadedTracks,zones:loadedZones.map(zone=>({...zone,note:typeof zone.note==='string'?zone.note.slice(0,500):''}))};
+
+  const loadedSymbols = data.symbols ?? [];
+  const symbolIds = new Set();
+  if (!Array.isArray(loadedSymbols) || loadedSymbols.some(symbol=>{
+    if (!symbol || !['turnout','buffer','roundhouse'].includes(symbol.type) ||
+        typeof symbol.id!=='string' || !symbol.id || symbol.id.length>60 || symbolIds.has(symbol.id)) return true;
+    symbolIds.add(symbol.id);
+    const points = symbol.points;
+    const valid = Array.isArray(points) && points.length===(symbol.type==='turnout'?3:2) &&
+      points.every(point=>Array.isArray(point)&&point.length===2&&point.every(Number.isFinite)&&
+        point[0]>=0&&point[0]<=mapWidth&&point[1]>=0&&point[1]<=mapHeight) &&
+      new Set(points.map(point=>point.join(','))).size===points.length;
+    return !valid || (symbol.type==='roundhouse' && (!Number.isInteger(symbol.stalls)||symbol.stalls<3||symbol.stalls>12));
+  })) throw Error('Gleisobjekte');
+  return {symbols:loadedSymbols,tracks:loadedTracks,zones:loadedZones.map(zone=>({...zone,note:typeof zone.note==='string'?zone.note.slice(0,500):''}))};
 }
 
 const syncRetry = document.querySelector('#sync-retry');
@@ -692,7 +885,7 @@ async function loadShared(force=false) {
     const remote = await response.json();
     if (!force && (dirty || syncing || editing || parkingDialog.open || noteDialog.open)) return;
     if (force || revision!==remote.revision) {
-      ({tracks,zones}=readLayout(JSON.stringify(remote.document)));
+      ({tracks,zones,symbols}=readLayout(JSON.stringify(remote.document)));
       revision=remote.revision;
       dirty=false;
       conflict=false;
@@ -720,7 +913,7 @@ async function syncPlan() {
   syncing=true;
   try {
     while (dirty) {
-      const body=JSON.stringify({revision,document:{version:1,tracks,zones}});
+      const body=JSON.stringify({revision,document:{version:1,tracks,zones,symbols}});
       dirty=false;
       reportSync('Wird gespeichert …');
       const response=await teamApi.request('/plan',{
@@ -765,10 +958,10 @@ function renderCustomDiagram(visible) {
   diagram.setAttribute('viewBox','0 0 '+mapWidth+' '+mapHeight);
   diagram.classList.add('custom-map');
   diagram.classList.toggle('editing',editing);
-  diagram.classList.toggle('drawing',draft !== null || drawingZone);
+  diagram.classList.toggle('drawing',draft !== null || drawingZone || infrastructureDraft !== null);
   const defs = svgNode('defs',{});
   const grid = svgNode('pattern',{id:'layout-grid',width:20,height:20,patternUnits:'userSpaceOnUse'});
-  grid.append(svgNode('path',{d:'M 20 0 H 0 V 20',fill:'none',stroke:'#324552','stroke-width':1}));
+  grid.append(svgNode('path',{d:'M 20 0 H 0 V 20',fill:'none',stroke:'#25344a','stroke-width':1}));
   defs.append(grid);
   diagram.replaceChildren(svgNode('title',{id:'diagram-title'},'Eigener Gleisplan'));
   if (editing) diagram.append(defs,svgNode('rect',{width:mapWidth,height:mapHeight,fill:'url(#layout-grid)'}));
@@ -777,9 +970,11 @@ function renderCustomDiagram(visible) {
     diagram.append(svgNode('rect',{x,y,width,height,rx:5,class:'zone-area'}),
       svgNode('text',{x:x+9,y:y+23,class:'zone-label'},name));
   }
+  for (const symbol of symbols) renderInfrastructure(symbol);
+  if (infrastructureDraft) for (const [cx,cy] of infrastructureDraft.points) diagram.append(svgNode('circle',{cx,cy,r:6,class:'draw-node'}));
   if (zoneStart) diagram.append(svgNode('circle',{cx:zoneStart[0],cy:zoneStart[1],r:6,class:'draw-node'}));
   for (const track of tracks) {
-    const interactive = draft === null && !drawingZone && visible.includes(track);
+    const interactive = draft === null && !drawingZone && !infrastructureDraft && visible.includes(track);
     const group = svgNode(interactive?'a':'g',{class:'track-link'+(visible.includes(track)?'':' dim')});
     group.append(drawPath(track.points,'draw-rail'));
     if (interactive) {
@@ -811,9 +1006,11 @@ function renderCustomDiagram(visible) {
 function updateDrawing() {
   trackForm.hidden = !draft || draft.length < 2;
   undoPoint.disabled = !draft?.length;
-  cancelDraw.disabled = draft === null && !drawingZone;
-  drawTrack.disabled = draft !== null || drawingZone;
-  drawZone.disabled = draft !== null || drawingZone;
+  const drawing = draft !== null || drawingZone || infrastructureDraft !== null;
+  cancelDraw.disabled = !drawing;
+  drawTrack.disabled = drawing;
+  drawZone.disabled = drawing;
+  for (const button of Object.values(infrastructureButtons)) button.disabled = drawing;
   update();
 }
 
@@ -830,7 +1027,7 @@ function removeTrack(track) {
 }
 
 mode.addEventListener('click',()=>{
-  if (editing && (draft?.length || zoneStart) && !confirm('Unfertige Zeichnung verwerfen?')) return;
+  if (editing && (draft?.length || zoneStart || infrastructureDraft?.points.length) && !confirm('Unfertige Zeichnung verwerfen?')) return;
   editing = !editing;
   mode.setAttribute('aria-pressed',String(editing));
   mode.textContent = editing ? 'Zum Betriebsmodus' : 'Bearbeitungsmodus';
@@ -844,6 +1041,7 @@ function clearDraft() {
   draft = null;
   drawingZone = false;
   zoneStart = null;
+  infrastructureDraft = null;
   trackForm.reset();
 }
 
@@ -886,11 +1084,12 @@ drawZone.addEventListener('click',()=>{
 });
 
 diagram.addEventListener('click',event=>{
-  if (!draft && !drawingZone) return;
+  if (!draft && !drawingZone && !infrastructureDraft) return;
   const matrix = diagram.getScreenCTM();
   if (!matrix) return;
   const {x,y} = new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());
-  if (x<0 || x>mapWidth || y<0 || y>mapHeight) return;
+  if (!insideMap([x,y])) return;
+  if (infrastructureDraft) {addInfrastructurePoint(x,y);return;}
   if (drawingZone) {
     const corner = [Math.round(x/20)*20,Math.round(y/20)*20];
     if (!zoneStart) {
@@ -939,7 +1138,7 @@ trackForm.addEventListener('submit',event=>{
   updateDrawing();
 });
 function exportLayout(){
-  const blob = new Blob([JSON.stringify({version:1,tracks,zones},null,2)],{type:'application/json'});
+  const blob = new Blob([JSON.stringify({version:1,tracks,zones,symbols},null,2)],{type:'application/json'});
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
@@ -955,15 +1154,15 @@ document.querySelector('#import-layout').addEventListener('change',async event=>
   if (!file) return;
   try {
     const imported = readLayout(await file.text());
-    if ((tracks.length || zones.length || draft?.length || drawingZone) &&
+    if ((tracks.length || zones.length || symbols.length || draft?.length || drawingZone || infrastructureDraft) &&
       !confirm('Eigenen Gleisplan samt Belegung durch die gewählte Datei ersetzen?')) return;
-    ({tracks,zones} = imported);
+    ({tracks,zones,symbols} = imported);
     clearDraft();
     query.value = "";
     occupancy.value = "all";
     updateDrawing();
     saveLayout();
-    editorMessage.textContent = tracks.length+' Gleise und '+zones.length+' Zonen importiert.';
+    editorMessage.textContent = tracks.length+' Gleise, '+zones.length+' Zonen und '+symbols.length+' Gleisobjekte importiert.';
   } catch {
     editorMessage.textContent = 'Die Datei enthält keinen gültigen Gleisplan.';
   } finally {
@@ -1024,21 +1223,7 @@ if (!teamApi.hasSession()) {
 
 </script>
 
-<script>
-{
-  const themeToggle = document.querySelector('#theme-toggle');
-  const root = document.documentElement;
-  function showThemeAction() {
-    themeToggle.textContent = root.dataset.theme === 'light' ? 'Dunkelmodus' : 'Hellmodus';
-  }
-  themeToggle.addEventListener('click', () => {
-    root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
-    try { localStorage.setItem('abstellplan-theme', root.dataset.theme); } catch {}
-    showThemeAction();
-  });
-  showThemeAction();
-}
-</script>
+
 </body>
 </html>
 

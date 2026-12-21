@@ -5,63 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Abstellplan Login</title>
 <style>
-:root{color-scheme:dark;font:1rem/1.5 system-ui,sans-serif;background:#101820;color:#f0f5f8}
+:root{color-scheme:dark;font:1rem/1.5 system-ui,sans-serif;background:#0e1119;color:#edf3fc}
 *{box-sizing:border-box}
 body{margin:0;padding:1rem;min-height:100vh;display:grid;place-items:center}
-main{width:min(100%,29rem);padding:clamp(1rem,5vw,2rem);background:#172430;border:1px solid #354756;border-top:4px solid #f4c578;border-radius:.75rem}
+main{width:min(100%,29rem);padding:clamp(1rem,5vw,2rem);background:#151c2a;border:1px solid #2b3a50;border-top:4px solid #77acff;border-radius:.75rem}
 h1{margin:0 0 1rem}
 form,label{display:grid;gap:.45rem}
 form{gap:1rem}
-input,button{padding:.75rem;border-radius:.45rem;border:1px solid #5b7182;background:#101820;color:inherit;font:inherit}
-button{color:#101820;background:#f4c578;font-weight:700;cursor:pointer}
-:focus-visible{outline:2px solid #f4c578;outline-offset:3px}
+input,button{padding:.75rem;border-radius:.45rem;border:1px solid #41546d;background:#0e1119;color:inherit;font:inherit}
+button{color:#0e1119;background:#77acff;font-weight:700;cursor:pointer}
+:focus-visible{outline:2px solid #77acff;outline-offset:3px}
 p{color:#ffd0c8;margin:0}
 p:empty{display:none}
 
-.theme-toggle{min-width:8rem}
-:root[data-theme=light]{color-scheme:light;--bg:#f4f7fb;--panel:#fff;--line:#8395a6;--text:#172430;--muted:#43586a;--accent:#925706;background:var(--bg);color:var(--text)}
-:root[data-theme=light] body{background:var(--bg);color:var(--text)}
-:root[data-theme=light] main,:root[data-theme=light] input,:root[data-theme=light] button{color:var(--text)}
-:root[data-theme=light] input,:root[data-theme=light] button{background:var(--panel);border-color:var(--line)}
-:root[data-theme=light] button[type=submit]{background:#f4c578;color:#172430}
-:root[data-theme=light] .stock-label{fill:#fff}
-:root[data-theme=light] .remove-track,:root[data-theme=light] p[role=alert]{color:#8e2921}
-:root[data-theme=light] .empty,:root[data-theme=light] .ready{color:#1b643d}
-:root[data-theme=light] .repair{color:#84490d}
-:root[data-theme=light] #diagram.custom-map.editing{background:#e5edf5}
-:root[data-theme=light] .draw-rail{stroke:#486174}
-:root[data-theme=light] .draw-draft{stroke:#925706}
-:root[data-theme=light] .zone-area{fill:#13837529;stroke:#156d63}
-:root[data-theme=light] .zone-label{fill:#164d47;stroke:#f4f7fb}
-:root[data-theme=light] main{background:var(--panel);border-color:var(--line);border-top-color:var(--accent)}
-.theme-toggle{margin-bottom:.75rem}
 
-.intro{color:#b7c7d3}
+.intro{color:#acbdd4}
 .intro{margin:0 0 1rem}
 .message{min-height:1.5rem;color:#ffd0c8}
 .message.success{color:#a7e8ba}
-:root[data-theme=light] .intro,:root[data-theme=light] .back{color:var(--muted)}
-:root[data-theme=light] .message{color:#8e2921}
-:root[data-theme=light] .message.success{color:#1b643d}
 button:disabled{opacity:.65;cursor:wait}
 
 .password-field{position:relative;display:grid}
 .password-field input{padding-right:3rem}
 .password-field .password-toggle{position:absolute;inset:auto .25rem auto auto;align-self:center;display:grid;place-items:center;min-height:44px;width:44px;padding:0;border:0;background:transparent;color:inherit;cursor:pointer}
 .password-toggle [hidden]{display:none}
+
+:root{color-scheme:dark;--primary:#347bea;--primary-hover:#4389f1;--focus:#78afff;--active:#63d5ea}
+button[type=submit]{background:var(--primary);border-color:var(--primary);color:#fff}
+button[type=submit]:hover{background:var(--primary-hover);border-color:var(--primary-hover)}
+:focus-visible{outline-color:var(--focus)}
 </style>
-<script>
-try {
-  const savedTheme = localStorage.getItem('abstellplan-theme');
-  document.documentElement.dataset.theme = savedTheme === 'light' || savedTheme === 'dark'
-    ? savedTheme
-    : (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-} catch {}
-</script>
+
 </head>
 <body>
 <main>
-<button type="button" class="theme-toggle" id="theme-toggle">Hellmodus</button>
 <h1>Abstellplan Login</h1>
 <p class="intro">Melde dich mit deinem Benutzernamen und Passwort an.</p>
 <form id="loginForm" method="post">
@@ -73,21 +50,7 @@ try {
   <div id="message" class="message" aria-live="polite"><!-- LOGIN_MESSAGE --></div>
 </form>
 </main>
-<script>
-{
-  const themeToggle = document.querySelector('#theme-toggle');
-  const root = document.documentElement;
-  function showThemeAction() {
-    themeToggle.textContent = root.dataset.theme === 'light' ? 'Dunkelmodus' : 'Hellmodus';
-  }
-  themeToggle.addEventListener('click', () => {
-    root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
-    try { localStorage.setItem('abstellplan-theme', root.dataset.theme); } catch {}
-    showThemeAction();
-  });
-  showThemeAction();
-}
-</script>
+
 <script type="module">
 import { teamApi } from './client.js';
 const form=document.querySelector('#loginForm');
