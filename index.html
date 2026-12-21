@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Abstellplan Login | EETG</title>
+<title>Abstellplan Login</title>
 <style>
 :root{color-scheme:dark;font:1rem/1.5 system-ui,sans-serif;background:#101820;color:#f0f5f8}
 *{box-sizing:border-box}
@@ -36,17 +36,19 @@ p:empty{display:none}
 :root[data-theme=light] main{background:var(--panel);border-color:var(--line);border-top-color:var(--accent)}
 .theme-toggle{margin-bottom:.75rem}
 
-.logo{display:flex;align-items:center;gap:.75rem;margin:.75rem 0 1rem}
-.logo img{width:78px;height:auto}
-.intro,.back{color:#b7c7d3}
+.intro{color:#b7c7d3}
 .intro{margin:0 0 1rem}
-.back{display:block;text-align:center;margin-top:1rem}
 .message{min-height:1.5rem;color:#ffd0c8}
 .message.success{color:#a7e8ba}
 :root[data-theme=light] .intro,:root[data-theme=light] .back{color:var(--muted)}
 :root[data-theme=light] .message{color:#8e2921}
 :root[data-theme=light] .message.success{color:#1b643d}
 button:disabled{opacity:.65;cursor:wait}
+
+.password-field{position:relative;display:grid}
+.password-field input{padding-right:3rem}
+.password-field .password-toggle{position:absolute;inset:auto .25rem auto auto;align-self:center;display:grid;place-items:center;min-height:44px;width:44px;padding:0;border:0;background:transparent;color:inherit;cursor:pointer}
+.password-toggle [hidden]{display:none}
 </style>
 <script>
 try {
@@ -60,18 +62,16 @@ try {
 <body>
 <main>
 <button type="button" class="theme-toggle" id="theme-toggle">Hellmodus</button>
-<div class="logo"><img src="./assets/img/eetg-logo.png" alt="" onerror="this.hidden=true"><strong>EETG</strong></div>
 <h1>Abstellplan Login</h1>
-<p class="intro">Bitte mit deinem EETG-Benutzernamen und Passwort anmelden.</p>
+<p class="intro">Melde dich mit deinem Benutzernamen und Passwort an.</p>
 <form id="loginForm" method="post">
   <label for="username">Benutzername</label>
   <input id="username" type="text" name="username" autocomplete="username" placeholder="z. B. Jeremy" minlength="2" maxlength="32" required>
   <label for="password">Passwort</label>
-  <input id="password" type="password" name="password" autocomplete="current-password" maxlength="512" required>
+  <span class="password-field"><input id="password" type="password" name="password" autocomplete="current-password" maxlength="512" required><button type="button" class="password-toggle" data-password-toggle aria-label="Passwort anzeigen" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.5"/><path class="eye-slash" d="M4 4l16 16" hidden/></svg></button></span>
   <button id="loginButton" type="submit" disabled>Anmelden</button>
   <div id="message" class="message" aria-live="polite"><!-- LOGIN_MESSAGE --></div>
 </form>
-<a class="back" href="https://eetg-projects.github.io/eetgtsw/">← Zur EETG-Startseite</a>
 </main>
 <script>
 {
@@ -126,5 +126,6 @@ if (teamApi.hasSession()) {
   } catch {}
 }
 </script>
+<script type="module" src="./password-toggle.js"></script>
 </body>
 </html>
