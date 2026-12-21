@@ -4,7 +4,7 @@ import { authenticate, createSession, normalizeUsername, revokeSession, sessionA
 import { readLayout } from './plan-format.mjs';
 
 const port = Number(process.env.PORT ?? 3000);
-const site = new URL(process.env.APP_ORIGIN ?? 'http://localhost:3000');
+const site = new URL(process.env.APP_ORIGIN || process.env.RENDER_EXTERNAL_URL || 'http://localhost:3000');
 const local = ['localhost', '127.0.0.1'].includes(site.hostname);
 const secure = site.protocol === 'https:';
 if (!local && !secure) throw new Error('APP_ORIGIN muss die öffentliche HTTPS-Adresse sein.');
@@ -215,7 +215,7 @@ async function handleAdmin(req,res,searchParams) {
 const server = createServer(async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('Referrer-Policy', 'same-origin');
   res.setHeader('Content-Security-Policy', "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
   try {
     const {pathname, searchParams} = new URL(req.url, site);
